@@ -643,6 +643,32 @@ export interface BookingCuttingData {
   }>;
 }
 
+export const const sketchColorSchema = z.enum(["red", "green"]);
+
+const bookingPieceSketchSchema = z.object({
+  lines: z.array(
+    z.object({
+      id: z.string(),
+      x1: z.number().finite(),
+      y1: z.number().finite(),
+      x2: z.number().finite(),
+      y2: z.number().finite(),
+      color: sketchColorSchema,
+      cx: z.number().finite().optional(),
+      cy: z.number().finite().optional(),
+    }),
+  ),
+  texts: z.array(
+    z.object({
+      id: z.string(),
+      x: z.number().finite(),
+      y: z.number().finite(),
+      text: z.string().max(300),
+      color: sketchColorSchema,
+    }),
+  ),
+});
+
 export const verifyBookingDrawingSchema = z.object({
   bookingId: z.string().uuid(),
   note: z.string().trim().max(500).optional(),
@@ -653,6 +679,18 @@ export const verifyBookingDrawingSchema = z.object({
     materialLength: z.number().finite().positive().max(2000),
     gap: z.number().finite().min(0).max(20),
     oneWayPrint: z.boolean(),
+    viewOptions: z
+      .object({
+        showGrid: z.boolean().optional(),
+        includeDimensions: z.boolean().optional(),
+        showRulers: z.boolean().optional(),
+        showPointScales: z.boolean().optional(),
+      })
+      .optional(),
+    sketches: z.record(z.string(), bookingPieceSketchSchema).optional(),
+    customSettings: z.unknown().optional(),
+    customPieces: z.unknown().optional(),
+    customRules: z.unknown().optional(),
   }),
 });
 
