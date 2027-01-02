@@ -605,18 +605,52 @@ export interface BookingCuttingData {
   }>;
 }
 
-export const verifyBookingDrawingSchema = z.object({
-  bookingId: z.string().uuid(),
-  note: z.string().trim().max(500).optional(),
-  layoutConfig: z.object({
-    outputUnit: z.enum(["inch", "cm"]),
-    fabricMode: z.enum(["open", "folded"]),
-    materialWidth: z.number().finite().positive().max(500),
-    materialLength: z.number().finite().positive().max(2000),
-    gap: z.number().finite().min(0).max(20),
-    oneWayPrint: z.boolean(),
-  }),
-});
+export interface BookingCuttingViewOptions {
+  showGrid?: boolean;
+  includeDimensions?: boolean;
+  showRulers?: boolean;
+  showPointScales?: boolean;
+}
+
+export interface BookingSketchLine {
+  id: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  color: "red" | "green";
+  cx?: number;
+  cy?: number;
+}
+
+export interface BookingSketchText {
+  id: string;
+  x: number;
+  y: number;
+  text: string;
+  color: "red" | "green";
+}
+
+export interface BookingPieceSketch {
+  lines: BookingSketchLine[];
+  texts: BookingSketchText[];
+}
+
+export interface BookingCuttingLayoutConfig {
+  outputUnit: "inch" | "cm";
+  fabricMode: "open" | "folded";
+  materialWidth: number;
+  materialLength: number;
+  gap: number;
+  oneWayPrint: boolean;
+  viewOptions?: BookingCuttingViewOptions;
+  sketches?: Record<string, BookingPieceSketch>;
+  /** Booking-only overrides; never modify the master garment model */
+  customSettings?: BookingCuttingData["settings"];
+  customPieces?: BookingCuttingData["pieces"];
+  customRules?: BookingCuttingData["rules"];
+}
+
 
 export const revokeWorkSchema = z.object({
   bookingId: z.string().uuid(),
