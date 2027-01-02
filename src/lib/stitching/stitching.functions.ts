@@ -2129,7 +2129,8 @@ function readLayoutConfig(raw: unknown): BookingCuttingLayoutConfig | null {
   ) {
     return null;
   }
-  return {
+
+  const config: BookingCuttingLayoutConfig = {
     outputUnit,
     fabricMode,
     materialWidth,
@@ -2137,7 +2138,40 @@ function readLayoutConfig(raw: unknown): BookingCuttingLayoutConfig | null {
     gap: Number.isFinite(gap) && gap >= 0 ? gap : outputUnit === "cm" ? 0.65 : 0.25,
     oneWayPrint: Boolean(raw["oneWayPrint"]),
   };
+
+  if (isJsonRecord(raw["viewOptions"])) {
+    const vo = raw["viewOptions"];
+    config.viewOptions = {
+      ...(typeof vo["showGrid"] === "boolean" ? { showGrid: vo["showGrid"] } : {}),
+      ...(typeof vo["includeDimensions"] === "boolean"
+        ? { includeDimensions: vo["includeDimensions"] }
+        : {}),
+      ...(typeof vo["showRulers"] === "boolean" ? { showRulers: vo["showRulers"] } : {}),
+      ...(typeof vo["showPointScales"] === "boolean"
+        ? { showPointScales: vo["showPointScales"] }
+        : {}),
+    };
+  }
+
+  if (isJsonRecord(raw["sketches"])) {
+    config.sketches = raw["sketches"] as unknown as BookingCuttingLayoutConfig["sketches"];
+  }
+  if (isJsonRecord(raw["customSettings"])) {
+    config.customSettings =
+      raw["customSettings"] as unknown as BookingCuttingLayoutConfig["customSettings"];
+  }
+  if (Array.isArray(raw["customPieces"])) {
+    config.customPieces =
+      raw["customPieces"] as unknown as BookingCuttingLayoutConfig["customPieces"];
+  }
+  if (Array.isArray(raw["customRules"])) {
+    config.customRules =
+      raw["customRules"] as unknown as BookingCuttingLayoutConfig["customRules"];
+  }
+
+  return config;
 }
+
 
 /** Load measurement values + model Smart Cutting settings, pieces & drafting rules for Expert/Tailor/Admin */
 export const getBookingCuttingData = createServerFn({ method: "GET" })
