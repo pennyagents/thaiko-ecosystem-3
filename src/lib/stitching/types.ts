@@ -643,7 +643,8 @@ export interface BookingCuttingData {
   }>;
 }
 
-export const const sketchColorSchema = z.enum(["red", "green"]);
+export const sketchColorSchema = z.enum(["red", "green"]);
+
 
 const bookingPieceSketchSchema = z.object({
   lines: z.array(
