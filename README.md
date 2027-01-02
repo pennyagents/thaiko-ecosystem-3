@@ -4,7 +4,7 @@ create a blank project
 
 This project was built with [Lovable](https://lovable.dev).
  
-## Build with Lovable  
+## Build with Lovable   
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/180dcde2-f115-4b99-b12a-bdc4083957fe).
 
